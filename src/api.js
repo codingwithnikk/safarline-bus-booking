@@ -39,7 +39,11 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const api = {
+import { demoApi } from './demoStore.js';
+
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
+
+const httpApi = {
   getPublicSettings: () => request('/api/public/settings'),
   getBuses: (params = {}) => {
     const qs = new URLSearchParams();
@@ -103,3 +107,5 @@ export const api = {
   adminSaveSettings: (payload) =>
     request('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) }),
 };
+
+export const api = IS_DEMO ? demoApi : httpApi;

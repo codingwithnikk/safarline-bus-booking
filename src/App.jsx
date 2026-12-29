@@ -88,9 +88,13 @@ export default function App() {
   useEffect(() => {
     fetchSettings();
     fetchBuses({});
-    const onPop = () => setRoute(parseRoute(window.location.pathname));
+    const onPop = () => setRoute(parseRoute(getCurrentPath()));
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
   }, []);
 
   useEffect(() => {
@@ -166,7 +170,7 @@ export default function App() {
             <section className="hero">
               <img
                 className="hero-bg"
-                src="/images/hero-coach.jpg"
+                src={`${BASE}images/hero-coach.jpg`}
                 alt="Luxury touring coach on scenic coastal highway"
               />
               <div className="hero-scrim" />
@@ -306,7 +310,7 @@ export default function App() {
                   {buses.map((bus) => (
                     <article key={bus.id} className="bus-card">
                       <div className="bus-card-media">
-                        <img src={bus.image || '/images/hero-coach.jpg'} alt={`${bus.name} tour bus`} />
+                        <img src={bus.image || `${BASE}images/hero-coach.jpg`} alt={`${bus.name} tour bus`} />
                         <span className="bus-code-tag">{bus.code}</span>
                       </div>
 
@@ -392,7 +396,7 @@ export default function App() {
               <div className="cabin-feature-band">
                 <div className="cabin-feature-media">
                   <img
-                    src="/images/coach-interior.jpg"
+                    src={`${BASE}images/coach-interior.jpg`}
                     alt="Luxury 2+1 reclining tour coach cabin interior"
                   />
                 </div>
