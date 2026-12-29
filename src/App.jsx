@@ -19,6 +19,16 @@ import PaymentSandbox from './components/PaymentSandbox.jsx';
 import TicketView from './components/TicketView.jsx';
 import { formatCurrency } from './shared/seatLayout.js';
 
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
+const BASE = import.meta.env.BASE_URL || '/';
+
+function getCurrentPath() {
+  if (IS_DEMO) {
+    return window.location.hash.replace(/^#/, '') || '/';
+  }
+  return window.location.pathname;
+}
+
 function parseRoute(pathname) {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/') return { page: 'home' };
@@ -35,7 +45,7 @@ function parseRoute(pathname) {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
+  const [route, setRoute] = useState(() => parseRoute(getCurrentPath()));
   const [settings, setSettings] = useState({
     brandName: 'SafarLine',
     tagline: 'Curated Tour & Coach Reservations',
@@ -55,7 +65,9 @@ export default function App() {
   const [layoutFilter, setLayoutFilter] = useState('all');
 
   const navigate = (to) => {
-    if (window.location.pathname !== to) {
+    if (IS_DEMO) {
+      window.location.hash = to;
+    } else if (window.location.pathname !== to) {
       window.history.pushState({}, '', to);
     }
     setRoute(parseRoute(to));
